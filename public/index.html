@@ -12,8 +12,41 @@
             <h1>Poker Hand Evaluator</h1>
         </header>
         <main>
-            <div class="status" id="status">Ready</div>
-            <button id="testBtn" class="btn">Test API Connection</button>
+            <div class="hand-selection">
+                <h2>Select Your 5 Cards</h2>
+                <p class="instructions">Click cards from the deck below to select them. Click a card slot or the "X Remove" button to remove it.</p>
+                <div class="card-slots" id="cardSlots">
+                    <div class="slot" data-slot="0">
+                        <div class="slot-label">Card 1</div>
+                        <div class="card-display" id="card0">Empty</div>
+                        <button class="remove-btn" data-slot-index="0">X Remove</button>
+                    </div>
+                    <div class="slot" data-slot="1">
+                        <div class="slot-label">Card 2</div>
+                        <div class="card-display" id="card1">Empty</div>
+                        <button class="remove-btn" data-slot-index="1">X Remove</button>
+                    </div>
+                    <div class="slot" data-slot="2">
+                        <div class="slot-label">Card 3</div>
+                        <div class="card-display" id="card2">Empty</div>
+                        <button class="remove-btn" data-slot-index="2">X Remove</button>
+                    </div>
+                    <div class="slot" data-slot="3">
+                        <div class="slot-label">Card 4</div>
+                        <div class="card-display" id="card3">Empty</div>
+                        <button class="remove-btn" data-slot-index="3">X Remove</button>
+                    </div>
+                    <div class="slot" data-slot="4">
+                        <div class="slot-label">Card 5</div>
+                        <div class="card-display" id="card4">Empty</div>
+                        <button class="remove-btn" data-slot-index="4">X Remove</button>
+                    </div>
+                </div>
+            </div>
+            <div class="deck-section">
+                <h3>Select a Card:</h3>
+                <div class="deck" id="deck"></div>
+            </div>
         </main>
     </div>
     <script src="app.js"></script>

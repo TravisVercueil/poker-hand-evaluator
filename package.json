@@ -1,0 +1,16 @@
+{
+  "name": "poker-hand-evaluator",
+  "version": "1.0.0",
+  "description": "Poker Hand Evaluator - Node.js backend with Express.js frontend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["poker", "hand", "evaluator"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

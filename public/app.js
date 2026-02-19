@@ -17,7 +17,9 @@ const PokerHandEvaluator = (() => {
     const elements = {
         deckContainer: null,
         cardSlots: null,
-        removeButtons: null
+        removeButtons: null,
+        evaluateBtn: null,
+        result: null
     };
     
     // deck building
@@ -143,6 +145,7 @@ const PokerHandEvaluator = (() => {
         }
         
         renderDeck(); // re render to update disabled states
+        updateEvaluateButton();
     }
     
     // Removes card from slot
@@ -153,6 +156,62 @@ const PokerHandEvaluator = (() => {
         state.selectedCards[slotIndex] = null;
         clearCardSlot(slotIndex);
         renderDeck(); // re enable the card in deck
+        updateEvaluateButton();
+    }
+    
+    // function to update evaluate button state
+    function updateEvaluateButton() {
+        if (!elements.evaluateBtn) return;
+        
+        const filledCount = state.selectedCards.filter(card => card !== null).length;
+        elements.evaluateBtn.disabled = filledCount !== HAND_SIZE;
+    }
+    
+    // function to call API and evaluate hand
+    async function evaluateHand() {
+        const filledCards = state.selectedCards.filter(card => card !== null);
+        if (filledCards.length !== HAND_SIZE) return;
+        
+        if (elements.evaluateBtn) {
+            elements.evaluateBtn.disabled = true;
+        }
+        
+        if (elements.result) {
+            elements.result.textContent = 'Evaluating...';
+        }
+        
+        try {
+            const response = await fetch('/api/evaluate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ cards: filledCards })
+            });
+            
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                const text = await response.text();
+                throw new Error('Server returned non-JSON response');
+            }
+            
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(data.error || 'Server error');
+            }
+            
+            if (elements.result) {
+                elements.result.textContent = data.hand || 'Unknown hand';
+            }
+        } catch (error) {
+            console.error('Error evaluating hand:', error);
+            if (elements.result) {
+                elements.result.textContent = `Error: ${error.message || 'Failed to evaluate hand'}`;
+            }
+        } finally {
+            updateEvaluateButton();
+        }
     }
     
     // function to attach all event listeners
@@ -173,12 +232,19 @@ const PokerHandEvaluator = (() => {
                 removeCard(index);
             });
         });
+        
+        // evaluate button click
+        if (elements.evaluateBtn) {
+            elements.evaluateBtn.addEventListener('click', evaluateHand);
+        }
     }
     
     function initializeElements() {
         elements.deckContainer = document.getElementById('deck');
         elements.cardSlots = Array.from(document.querySelectorAll('.card-display'));
         elements.removeButtons = Array.from(document.querySelectorAll('.remove-btn'));
+        elements.evaluateBtn = document.getElementById('evaluateBtn');
+        elements.result = document.getElementById('result');
         
         // error checks
         if (!elements.deckContainer) {
@@ -195,6 +261,7 @@ const PokerHandEvaluator = (() => {
         initializeDeck();
         setupEventListeners();
         renderDeck();
+        updateEvaluateButton();
     }
     
     return {
